@@ -161,6 +161,19 @@ a:hover {
   position: relative;
 }
 
+.anounce {
+  padding: calc(var(--padding) * 4);
+  background-color: var(--color-yellow);
+  border-radius: calc(var(--radius) * 16);
+  position: sticky;
+  bottom: calc(var(--padding) * 8);
+  z-index: 999999999;
+}
+
+.anounce a {
+  color: var(--color-blackgrey) !important;
+}
+
 .filter {
   display: flex;
   gap: calc(var(--gap) * 1);
@@ -735,21 +748,29 @@ video { cursor: zoom-in !important; }
   bottom: 0;
   z-index: 1000;
 }
+
 .gallery .zone.current {
   left: 50%;
   transform: translateX(-50%);
   width: calc(var(--card-w) + var(--zone-pad, 40px) * 2);
   cursor: zoom-out !important;
 }
+
 .gallery .zone.prev {
   left: 0;
   right: calc(50% + (var(--card-w) + var(--zone-pad, 40px) * 2) / 2);
   cursor: w-resize !important;
 }
+
 .gallery .zone.next {
   left: calc(50% + (var(--card-w) + var(--zone-pad, 40px) * 2) / 2);
   right: 0;
   cursor: e-resize !important;
+}
+
+a img,
+a video {
+  cursor: pointer !important;
 }
 
 :root {

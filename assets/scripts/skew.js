@@ -39,6 +39,10 @@
     excludeLinkClasses: ['card', 'portfolio'],
     // Селекторы элементов внутри исключённых ссылок, которые должны искажаться
     innerDistortSelectors: ['.case-name'],
+    // Ссылки с этими классами НЕ меняют цвет при наведении скриптом —
+    // цвет задаётся и управляется в CSS (включая :hover),
+    // при этом искажение (transform) продолжает работать
+    noColorClasses: ['anounce'],
     // Мобильная ширина для скрытия элементов
     mobileBreakpoint: 1000
   };
@@ -73,6 +77,18 @@
   function isHiddenOnMobile(element) {
     if (window.innerWidth > CONFIG.mobileBreakpoint) return false;
     return element.classList.contains('none');
+  }
+
+  // Проверка: ссылке (или её родителю) запрещено менять цвет из скрипта
+  function isNoColorLink(link) {
+    if (!CONFIG.noColorClasses.length) return false;
+    // проверяем саму ссылку и всех её предков
+    let el = link;
+    while (el && el.classList) {
+      if (CONFIG.noColorClasses.some(cls => el.classList.contains(cls))) return true;
+      el = el.parentElement;
+    }
+    return false;
   }
 
   // ===== СТАТИЧЕСКИЕ ИСКАЖЕНИЯ ТЕКСТА (исключая ссылки) =====
@@ -196,7 +212,7 @@
 
     allLinks.forEach(link => {
       if (isHiddenOnMobile(link)) return;
-      
+
       // Искажаем отдельные слова внутри всех ссылок (включая исключённые)
       const textNodes = getTextNodes(link);
       textNodes.forEach(node => {
@@ -218,7 +234,7 @@
     allLinks.forEach(link => {
       // Пропускаем ссылки, скрытые на мобилке
       if (isHiddenOnMobile(link)) return;
-      
+
       const isExcluded = excludeLinkClasses.some(cls => link.classList.contains(cls));
 
       // Удаляем старые обработчики (если есть)
@@ -226,18 +242,22 @@
       link.removeEventListener('mouseleave', link._leave);
 
       link._enter = function(e) {
+        const skipColor = isNoColorLink(this);
+
         if (isExcluded) {
           // Исключённая ссылка – искажаем внутренние элементы
           const targets = this.querySelectorAll(innerDistortSelectors.join(','));
           targets.forEach(target => {
             if (isHiddenOnMobile(target) || isHiddenOnMobile(this)) return;
-            
+
             const scaleY = randomRange(linkHover.scaleY.min, linkHover.scaleY.max).toFixed(2);
             const scaleX = randomRange(linkHover.scaleX.min, linkHover.scaleX.max).toFixed(2);
             const skewX = randomRange(linkHover.skewX.min, linkHover.skewX.max).toFixed(0);
-            const color = linkHover.colors[Math.floor(Math.random() * linkHover.colors.length)];
 
-            target.style.setProperty('color', color, 'important');
+            if (!skipColor) {
+              const color = linkHover.colors[Math.floor(Math.random() * linkHover.colors.length)];
+              target.style.setProperty('color', color, 'important');
+            }
             target.style.setProperty('transition', `transform var(--animation-duration, 0.3s) var(--animation-cubic, ease), color var(--animation-duration, 0.3s) var(--animation-cubic, ease)`, 'important');
             target.style.setProperty('transform', `scaleY(${scaleY}) scaleX(${scaleX}) skewX(${skewX}deg)`, 'important');
             target.style.setProperty('display', 'inline-block', 'important');
@@ -251,9 +271,11 @@
         const scaleY = randomRange(linkHover.scaleY.min, linkHover.scaleY.max).toFixed(2);
         const scaleX = randomRange(linkHover.scaleX.min, linkHover.scaleX.max).toFixed(2);
         const skewX = randomRange(linkHover.skewX.min, linkHover.skewX.max).toFixed(0);
-        const color = linkHover.colors[Math.floor(Math.random() * linkHover.colors.length)];
 
-        this.style.setProperty('color', color, 'important');
+        if (!skipColor) {
+          const color = linkHover.colors[Math.floor(Math.random() * linkHover.colors.length)];
+          this.style.setProperty('color', color, 'important');
+        }
         this.style.setProperty('transition', `transform var(--animation-duration, 0.3s) var(--animation-cubic, ease), color var(--animation-duration, 0.3s) var(--animation-cubic, ease)`, 'important');
         this.style.setProperty('transform', `scaleY(${scaleY}) scaleX(${scaleX}) skewX(${skewX}deg)`, 'important');
         this.style.setProperty('display', 'inline-block', 'important');
@@ -262,6 +284,8 @@
       };
 
       link._leave = function(e) {
+        const skipColor = isNoColorLink(this);
+
         // Восстанавливаем цвет (для обычных ссылок и для внутренних элементов)
         const bg = getComputedStyle(document.body).backgroundColor;
         const [r, g, b] = bg.match(/\d+/g).map(Number);
@@ -272,8 +296,10 @@
           const targets = this.querySelectorAll(innerDistortSelectors.join(','));
           targets.forEach(target => {
             if (isHiddenOnMobile(target) || isHiddenOnMobile(this)) return;
-            
-            target.style.color = textColor;
+
+            if (!skipColor) {
+              target.style.color = textColor;
+            }
             target.style.removeProperty('transition');
             target.classList.remove('scew-active');
             // Трансформация остаётся
@@ -282,7 +308,9 @@
         }
 
         // Обычная ссылка
-        this.style.color = textColor;
+        if (!skipColor) {
+          this.style.color = textColor;
+        }
         this.style.removeProperty('transition');
         this.classList.remove('scew-active');
         // Трансформация остаётся
