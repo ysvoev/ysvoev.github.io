@@ -90,6 +90,12 @@
                 </div>
             </div>
 
+            <div class="cursor-block cursor-block-hidden" id="?napamyatfilm">
+                <div class="cursor">
+                    <p>фильм из вологды с местными актёрами-подростками, готовлю его к фестивалям 2027 года</p>
+                </div>
+            </div>
+
             <div class="cursor-block cursor-block-hidden" id="?clip">
                 <div class="cursor">
                     <p>придумали и сняли клип для trappa la vista</p>
